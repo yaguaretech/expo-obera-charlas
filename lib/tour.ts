@@ -19,7 +19,7 @@ export const ROLES: { id: Rol; nombre: string; resumen: string; inicio: string; 
 
 export const PASOS: Record<Rol, Paso[]> = {
   publico: [
-    { titulo: "Mirá la grilla", texto: "Cambiá entre sábado y domingo y filtrá por casa o por temática. Así vería la página quien entra desde la web de la Expo.", href: "/charlas/", pose: "jaguar-senala" },
+    { titulo: "Mirá la grilla", texto: "Cambiá entre sábado y domingo y filtrá por casa o por temática. Así vería la página quien entra desde la web de la Expo.", href: "/charlas/", pose: "jaguar-apunta" },
     { titulo: "Elegí varias charlas", texto: "Tocá «Agregar» en 2 o 3 charlas. Probá elegir dos en el mismo horario: el sistema te avisa, pero no te bloquea.", href: "/charlas/", pose: "jaguar-piensa" },
     { titulo: "Tus datos, una sola vez", texto: "Con el botón «Inscribirme» completás un único formulario para todas. Escribí tu nombre todo en minúsculas o mayúsculas: el sistema lo corrige solo.", href: "/inscripcion/", pose: "jaguar-sentado" },
     { titulo: "Confirmación", texto: "Ves el resumen y el email que le llegaría a la persona, con el enlace para gestionar sus inscripciones.", href: "/inscripcion/confirmada/", pose: "jaguar-pulgar" },
@@ -27,9 +27,9 @@ export const PASOS: Record<Rol, Paso[]> = {
   ],
   organizacion: [
     { titulo: "El tablero", texto: "Inscriptos por charla en tiempo real. Las que tienen pocos interesados aparecen marcadas «a reforzar» para empujarlas en la difusión.", href: "/admin/", pose: "jaguar-apunta" },
-    { titulo: "La lista de una charla", texto: "Entrá a cualquier charla: tenés la lista lista para exportar a Excel o imprimir con columna de firma. Se acabó filtrar a mano.", href: "/admin/charlas/detalle/?id=c11", pose: "jaguar-senala" },
+    { titulo: "La lista de una charla", texto: "Entrá a cualquier charla: tenés la lista lista para exportar a Excel o imprimir con columna de firma. Se acabó filtrar a mano.", href: "/admin/charlas/detalle/?id=c11", pose: "jaguar-lista" },
     { titulo: "Cargar o editar charlas", texto: "Podés crear o corregir una charla (horario, casa, disertante). Si chocan casa y horario, el sistema avisa.", href: "/admin/charlas/", pose: "jaguar-piensa" },
-    { titulo: "Importar la grilla", texto: "A fin de febrero, la grilla se carga desde una planilla Excel en minutos, con revisión de errores antes de importar.", href: "/admin/importar/", pose: "jaguar-ok" },
+    { titulo: "Importar la grilla", texto: "A fin de febrero, la grilla se carga desde una planilla Excel en minutos, con revisión de errores antes de importar.", href: "/admin/importar/", pose: "jaguar-celebra" },
   ],
   sala: [
     { titulo: "Elegí tu sala y charla", texto: "Cada recepcionista abre la charla que le toca en su notebook.", href: "/sala/", pose: "jaguar-camina" },
@@ -40,6 +40,6 @@ export const PASOS: Record<Rol, Paso[]> = {
     { titulo: "El enlace del disertante", texto: "Cada disertante recibe un enlace privado, solo de lectura, con el contador y la lista de inscriptos. Deja de pedírsela a la organización.", href: "/disertante/", pose: "jaguar-saluda" },
   ],
   certificado: [
-    { titulo: "Certificado de asistencia", texto: "Después de la Expo, con un clic se envía el certificado digital solo a quienes se marcaron presentes. Pendiente: ¿lo quieren para esta edición?", href: "/admin/certificados/", pose: "jaguar-ok" },
+    { titulo: "Certificado de asistencia", texto: "Después de la Expo, con un clic se envía el certificado digital solo a quienes se marcaron presentes. Pendiente: ¿lo quieren para esta edición?", href: "/admin/certificados/", pose: "jaguar-celebra" },
   ],
 };

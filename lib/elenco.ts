@@ -6,12 +6,12 @@ export type Sprite =
   | "jaguar-apunta"
   | "jaguar-pulgar"
   | "jaguar-saluda"
-  | "jaguar-senala"
   | "jaguar-piensa"
   | "jaguar-sorprendido"
   | "jaguar-sentado"
   | "jaguar-camina"
-  | "jaguar-ok"
+  | "jaguar-celebra"
+  | "jaguar-lista"
   | "jefe-contento"
   | "marta-celular"
   | "tucan-celular"
@@ -23,12 +23,12 @@ const ANCHO: Partial<Record<Sprite, number>> = {
   "jaguar-apunta": 255,
   "jaguar-pulgar": 196,
   "jaguar-saluda": 248,
-  "jaguar-senala": 241,
-  "jaguar-piensa": 241,
-  "jaguar-sorprendido": 243,
-  "jaguar-sentado": 243,
-  "jaguar-camina": 240,
-  "jaguar-ok": 256,
+  "jaguar-piensa": 206,
+  "jaguar-sorprendido": 209,
+  "jaguar-sentado": 293,
+  "jaguar-camina": 241,
+  "jaguar-celebra": 253,
+  "jaguar-lista": 233,
   "jefe-contento": 199,
   "marta-celular": 213,
   "tucan-celular": 338,
