@@ -1,26 +1,89 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta tomada de la marca oficial de la Expo (exposicionagroindustrialobera.com.ar) */
+@theme {
+  --color-crema: #f6f4ea;
+  --color-papel: #ffffff;
+  --color-tinta: #15241a;
+  --color-gris: #56615a;
+  --color-linea: #e3e1d3;
+  --color-borde: #cfcdbd;
+  --color-expo: #3bac62; /* verde del logo: solo rellenos grandes, barras y marca */
+  --color-yerba: #1f7a45; /* verde de acción y texto (≥4.5:1 con blanco) */
+  --color-yerba-oscuro: #175e35;
+  --color-yerba-claro: #e3f3e8;
+  --color-aviso: #9a4a0b;
+  --color-aviso-claro: #fdf1dc;
+  --color-sol: #f2b632;
+  --color-sol-claro: #fdf3d6;
+  --radius-hoja: 2rem 0.5rem 2rem 0.5rem; /* la forma de hoja del logo */
 }
 
+/* inline: las variables de next/font viven en <body>, no en :root */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-saira), system-ui, sans-serif;
+  --font-sans: var(--font-saira), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+
+::selection {
+  background: var(--color-expo);
+  color: white;
+}
+
+html {
+  accent-color: var(--color-yerba);
+  caret-color: var(--color-yerba);
+  scrollbar-color: var(--color-borde) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-yerba);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* El único movimiento con intención: el panel de recorrido entra desde abajo */
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.entra {
+  animation: entra 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  @page {
+    margin: 14mm;
+  }
 }

@@ -1,0 +1,260 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { generarDatos, VERSION_DATOS } from "./seed";
+import { normalizarEmail, normalizarNombre } from "./format";
+import type { Charla, DatosPersona, DemoState, Inscripcion, Persona, Rol } from "./types";
+
+const CLAVE = "expo-charlas-demo";
+
+function nuevoId(prefijo: string) {
+  return `${prefijo}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+// El recorrido guiado es de cada pestaña (sessionStorage): si se compartiera entre pestañas,
+// dos ventanas en páginas distintas se pisarían el paso y el panel titilaría.
+const CLAVE_TOUR = "expo-charlas-demo-tour";
+
+function leerTour(): DemoState["tour"] {
+  try {
+    return JSON.parse(sessionStorage.getItem(CLAVE_TOUR) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+/** Lo que se comparte entre pestañas: todo menos el recorrido. */
+function compartido(s: DemoState): string {
+  return JSON.stringify({ ...s, tour: null });
+}
+
+function cargar(): DemoState {
+  const tour = leerTour();
+  try {
+    const crudo = localStorage.getItem(CLAVE);
+    if (crudo) {
+      const s = JSON.parse(crudo) as DemoState;
+      if (s.version === VERSION_DATOS) return { ...s, tour };
+    }
+  } catch {}
+  return { ...generarDatos(), tour };
+}
+
+function limpiarDatos(d: DatosPersona): DatosPersona {
+  return {
+    ...d,
+    nombre: normalizarNombre(d.nombre),
+    apellido: normalizarNombre(d.apellido),
+    email: normalizarEmail(d.email),
+    localidad: normalizarNombre(d.localidad),
+    institucion: d.institucion.trim(),
+    telefono: d.telefono.trim(),
+  };
+}
+
+interface Acciones {
+  toggleSeleccion: (charlaId: string) => void;
+  limpiarSeleccion: () => void;
+  inscribir: (datos: DatosPersona, charlaIds: string[]) => string;
+  cancelarInscripcion: (id: string) => void;
+  marcarPresente: (inscripcionId: string, por: string) => void;
+  desmarcarPresente: (inscripcionId: string) => void;
+  altaEnSala: (charlaId: string, datos: Pick<DatosPersona, "nombre" | "apellido" | "email">, por: string) => "nueva" | "existente" | "ya-presente";
+  guardarCharla: (c: Charla) => void;
+  importarCharlas: (cs: Omit<Charla, "id" | "token">[]) => number;
+  setTour: (t: DemoState["tour"]) => void;
+  iniciarTour: (rol: Rol) => void;
+  reiniciar: () => void;
+}
+
+interface Ctx {
+  s: DemoState;
+  a: Acciones;
+  personaPorId: Map<string, Persona>;
+  activasPorCharla: Map<string, Inscripcion[]>;
+}
+
+const StoreCtx = createContext<Ctx | null>(null);
+
+export function DemoProvider({ children }: { children: React.ReactNode }) {
+  const [s, setS] = useState<DemoState | null>(null);
+  const ultimoEscrito = useRef<string>("");
+
+  useEffect(() => {
+    setS(cargar());
+    // Sincronización entre pestañas: simula a las 2 recepcionistas viendo la misma lista en vivo.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === CLAVE && e.newValue && e.newValue !== ultimoEscrito.current) {
+        ultimoEscrito.current = e.newValue;
+        const otro = JSON.parse(e.newValue) as DemoState;
+        setS((prev) => ({ ...otro, tour: prev?.tour ?? null }));
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (!s) return;
+    const json = compartido(s);
+    if (json !== ultimoEscrito.current) {
+      ultimoEscrito.current = json;
+      localStorage.setItem(CLAVE, json);
+    }
+    sessionStorage.setItem(CLAVE_TOUR, JSON.stringify(s.tour));
+  }, [s]);
+
+  const ref = useRef<DemoState | null>(null);
+  ref.current = s;
+
+  // Actualización síncrona: las acciones pueden devolver resultados calculados sobre el estado nuevo.
+  const actualizar = useCallback((fn: (prev: DemoState) => DemoState) => {
+    if (!ref.current) return;
+    const next = fn(ref.current);
+    ref.current = next;
+    setS(next);
+  }, []);
+
+  const a: Acciones = useMemo(
+    () => ({
+      toggleSeleccion: (id) =>
+        actualizar((p) => ({ ...p, seleccion: p.seleccion.includes(id) ? p.seleccion.filter((x) => x !== id) : [...p.seleccion, id] })),
+      limpiarSeleccion: () => actualizar((p) => ({ ...p, seleccion: [] })),
+      inscribir: (datosCrudos, charlaIds) => {
+        const datos = limpiarDatos(datosCrudos);
+        let personaId = "";
+        actualizar((p) => {
+          const ahora = new Date().toISOString();
+          const existente = p.personas.find((x) => x.email === datos.email);
+          personaId = existente?.id ?? nuevoId("p");
+          const personas = existente
+            ? p.personas.map((x) => (x.id === existente.id ? { ...x, ...datos } : x))
+            : [...p.personas, { id: personaId, ...datos, creadaEn: ahora }];
+          const inscripciones = [...p.inscripciones];
+          charlaIds.forEach((charlaId) => {
+            const previa = inscripciones.findIndex((i) => i.personaId === personaId && i.charlaId === charlaId);
+            if (previa >= 0) inscripciones[previa] = { ...inscripciones[previa], estado: "confirmada" };
+            else inscripciones.push({ id: nuevoId("i"), personaId, charlaId, estado: "confirmada", origen: "web", creadaEn: ahora });
+          });
+          return { ...p, personas, inscripciones, seleccion: [], ultimaInscripcion: { personaId, charlaIds } };
+        });
+        return personaId;
+      },
+      cancelarInscripcion: (id) =>
+        actualizar((p) => ({ ...p, inscripciones: p.inscripciones.map((i) => (i.id === id ? { ...i, estado: "cancelada" } : i)) })),
+      marcarPresente: (id, por) =>
+        actualizar((p) => ({
+          ...p,
+          inscripciones: p.inscripciones.map((i) => (i.id === id && !i.presenteEn ? { ...i, presenteEn: new Date().toISOString(), presentePor: por } : i)),
+        })),
+      desmarcarPresente: (id) =>
+        actualizar((p) => ({
+          ...p,
+          inscripciones: p.inscripciones.map((i) => (i.id === id ? { ...i, presenteEn: undefined, presentePor: undefined } : i)),
+        })),
+      altaEnSala: (charlaId, crudos, por) => {
+        let resultado: "nueva" | "existente" | "ya-presente" = "nueva";
+        const email = normalizarEmail(crudos.email);
+        actualizar((p) => {
+          const ahora = new Date().toISOString();
+          let persona = p.personas.find((x) => x.email === email);
+          let personas = p.personas;
+          if (!persona) {
+            persona = {
+              id: nuevoId("p"),
+              nombre: normalizarNombre(crudos.nombre),
+              apellido: normalizarNombre(crudos.apellido),
+              email,
+              telefono: "",
+              localidad: "",
+              pais: "Argentina",
+              institucion: "",
+              perfil: "Otro",
+              consentimiento: false,
+              creadaEn: ahora,
+            };
+            personas = [...personas, persona];
+          } else resultado = "existente";
+          const pid = persona.id;
+          const previa = p.inscripciones.find((i) => i.personaId === pid && i.charlaId === charlaId);
+          let inscripciones: Inscripcion[];
+          if (previa) {
+            if (previa.presenteEn && previa.estado === "confirmada") resultado = "ya-presente";
+            inscripciones = p.inscripciones.map((i) =>
+              i.id === previa.id ? { ...i, estado: "confirmada", presenteEn: i.presenteEn ?? ahora, presentePor: i.presentePor ?? por } : i,
+            );
+          } else {
+            inscripciones = [
+              ...p.inscripciones,
+              { id: nuevoId("i"), personaId: pid, charlaId, estado: "confirmada", origen: "sala", creadaEn: ahora, presenteEn: ahora, presentePor: por },
+            ];
+          }
+          return { ...p, personas, inscripciones };
+        });
+        return resultado;
+      },
+      guardarCharla: (c) =>
+        actualizar((p) => ({
+          ...p,
+          charlas: p.charlas.some((x) => x.id === c.id) ? p.charlas.map((x) => (x.id === c.id ? c : x)) : [...p.charlas, c],
+        })),
+      importarCharlas: (cs) => {
+        actualizar((p) => ({
+          ...p,
+          charlas: [
+            ...p.charlas,
+            ...cs.map((c) => {
+              const id = nuevoId("c");
+              return { ...c, id, token: `d-${id}` };
+            }),
+          ],
+        }));
+        return cs.length;
+      },
+      setTour: (t) => actualizar((p) => ({ ...p, tour: t })),
+      iniciarTour: (rol) => actualizar((p) => ({ ...p, tour: { rol, paso: 0, abierto: true } })),
+      reiniciar: () => {
+        localStorage.removeItem(CLAVE);
+        ultimoEscrito.current = "";
+        const nuevo = generarDatos();
+        ref.current = nuevo;
+        setS(nuevo);
+      },
+    }),
+    [actualizar],
+  );
+
+  const derivados = useMemo(() => {
+    const personaPorId = new Map<string, Persona>();
+    const activasPorCharla = new Map<string, Inscripcion[]>();
+    if (s) {
+      s.personas.forEach((p) => personaPorId.set(p.id, p));
+      s.charlas.forEach((c) => activasPorCharla.set(c.id, []));
+      s.inscripciones.forEach((i) => {
+        if (i.estado === "confirmada") activasPorCharla.get(i.charlaId)?.push(i);
+      });
+    }
+    return { personaPorId, activasPorCharla };
+  }, [s]);
+
+  if (!s) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-gris">
+        <span className="animate-pulse">Cargando demo…</span>
+      </div>
+    );
+  }
+
+  return <StoreCtx.Provider value={{ s, a, ...derivados }}>{children}</StoreCtx.Provider>;
+}
+
+export function useDemo() {
+  const ctx = useContext(StoreCtx);
+  if (!ctx) throw new Error("useDemo fuera de DemoProvider");
+  return ctx;
+}
+
+export function useCasa(id: string) {
+  const { s } = useDemo();
+  return s.casas.find((c) => c.id === id);
+}
