@@ -30,7 +30,7 @@ export default function Inicio() {
   return (
     <main>
       <section className="bg-yerba-oscuro text-white">
-        <div className="mx-auto grid max-w-5xl gap-8 px-4 pb-16 pt-14 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 pb-16 pt-14">
           <div className="min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ruta("/marca/logo-blanco.png")} alt="Exposición Agroindustrial Oberá" width={175} height={80} className="h-20 w-auto" />
@@ -107,7 +107,7 @@ const LINEA: { sprite: Sprite; alto: number }[] = [
 
 function Elenco() {
   return (
-    <div className="flex max-w-full items-end justify-center gap-1 [--k:0.52] min-[420px]:[--k:0.62] sm:[--k:0.8] md:justify-end lg:[--k:1]" aria-hidden>
+    <div className="flex max-w-full items-end justify-center gap-1 [--k:0.52] min-[420px]:[--k:0.62] sm:[--k:0.8] sm:justify-start lg:[--k:0.9]" aria-hidden>
       {LINEA.filter((p) => disponible(p.sprite)).map((p) => (
         <Personaje key={p.sprite} sprite={p.sprite} alto={p.alto} />
       ))}
