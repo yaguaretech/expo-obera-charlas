@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Compass, RotateCcw, X } from "lucide-react";
 import { useDemo } from "@/lib/store";
 import { PASOS, ROLES } from "@/lib/tour";
 import { Modal, Boton } from "./ui";
+import { Personaje } from "./Personaje";
 
 export function DemoBar() {
   const { s, a } = useDemo();
@@ -114,7 +115,11 @@ function Recorrido() {
 
   return (
     <aside className="entra no-print fixed bottom-4 right-4 z-40 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-linea bg-papel p-5 shadow-2xl">
-      <div className="mb-2 flex items-center justify-between">
+      {/* El jaguar se asoma sobre el cuadro con una pose distinta en cada paso */}
+      <div className="pointer-events-none absolute -top-[110px] right-6 h-[112px]" aria-hidden>
+        <Personaje key={actual.pose} sprite={actual.pose} alto={112} className="asoma drop-shadow-[0_2px_0_rgba(21,36,26,0.15)]" />
+      </div>
+      <div className="mb-2 flex items-center justify-between pr-20">
         <span className="text-xs font-medium text-yerba">
           {nombreRol} · paso {paso + 1} de {pasos.length}
         </span>

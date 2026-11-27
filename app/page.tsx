@@ -6,6 +6,8 @@ import { useDemo } from "@/lib/store";
 import { PASOS, ROLES } from "@/lib/tour";
 import type { Rol } from "@/lib/types";
 import { ruta } from "@/lib/ruta";
+import { disponible, type Sprite } from "@/lib/elenco";
+import { Personaje } from "@/components/Personaje";
 
 const ICONOS: Record<Rol, React.ReactNode> = {
   publico: <Users size={22} />,
@@ -28,7 +30,8 @@ export default function Inicio() {
   return (
     <main>
       <section className="bg-yerba-oscuro text-white">
-        <div className="mx-auto max-w-5xl px-4 pb-16 pt-14">
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 pb-16 pt-14 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ruta("/marca/logo-blanco.png")} alt="Exposición Agroindustrial Oberá" width={175} height={80} className="h-20 w-auto" />
           <h1 className="mt-8 max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">Inscripción a charlas técnicas, sin planillas mezcladas.</h1>
@@ -46,6 +49,8 @@ export default function Inicio() {
               <b className="num text-2xl font-semibold text-white">{inscripciones}</b> inscripciones ficticias
             </span>
           </div>
+          </div>
+          <Elenco />
         </div>
       </section>
 
@@ -56,7 +61,13 @@ export default function Inicio() {
             onClick={() => empezar(r.id)}
             className={`group flex items-start gap-4 cursor-pointer rounded-2xl border border-linea bg-papel p-5 text-left transition-colors hover:border-yerba ${i === 0 ? "sm:col-span-2" : ""}`}
           >
-            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[1rem_0.25rem_1rem_0.25rem] ${r.id === "certificado" ? "bg-sol-claro text-aviso" : "bg-yerba-claro text-yerba"}`}>{ICONOS[r.id]}</span>
+            <span className="flex h-24 w-24 shrink-0 items-end justify-center overflow-hidden rounded-[1.5rem_0.375rem_1.5rem_0.375rem] bg-crema pt-2">
+              {disponible(r.personaje) ? (
+                <Personaje sprite={r.personaje} alto={84} alt={r.quien} className="transition-transform duration-200 group-hover:-translate-y-1" />
+              ) : (
+                <span className="mb-7 text-yerba">{ICONOS[r.id]}</span>
+              )}
+            </span>
             <span className="flex-1">
               <span className="flex items-center gap-2 text-lg font-semibold">
                 {i + 1}. {r.nombre}
@@ -81,5 +92,25 @@ export default function Inicio() {
         </div>
       </section>
     </main>
+  );
+}
+
+/** El elenco de Yaguaretech, cada uno con el rol que representa en el sistema. */
+const LINEA: { sprite: Sprite; alto: number }[] = [
+  { sprite: "tucan-celular", alto: 120 },
+  { sprite: "jefe-contento", alto: 150 },
+  { sprite: "jaguar-saluda", alto: 168 },
+  { sprite: "marta-celular", alto: 140 },
+  { sprite: "cocodrilo-microfono", alto: 150 },
+  { sprite: "puercoespin-certificado", alto: 116 },
+];
+
+function Elenco() {
+  return (
+    <div className="flex max-w-full items-end justify-center gap-1 [--k:0.52] min-[420px]:[--k:0.62] sm:[--k:0.8] md:justify-end lg:[--k:1]" aria-hidden>
+      {LINEA.filter((p) => disponible(p.sprite)).map((p) => (
+        <Personaje key={p.sprite} sprite={p.sprite} alto={p.alto} />
+      ))}
+    </div>
   );
 }
