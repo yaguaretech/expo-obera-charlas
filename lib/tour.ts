@@ -38,7 +38,7 @@ export const PASOS: Record<Rol, Paso[]> = {
   ],
   disertante: [
     { titulo: "El enlace del disertante", texto: "Cada disertante recibe un enlace privado, solo de lectura, con el contador y la lista de inscriptos. Deja de pedírsela a la organización. Elegí uno de la lista.", href: "/disertante/", pose: "jaguar-saluda" },
-    { titulo: "Su certificado", texto: "Abajo de todo en su página, el disertante descarga su certificado en PDF. Si se tomó asistencia en la sala, dice ante cuántas personas dio la charla.", href: "/disertante/?t=d-c09-eeix", pose: "jaguar-pulgar" },
+    { titulo: "Su certificado", texto: "En su página, debajo del contador, el disertante descarga su certificado en PDF. Si se tomó asistencia en la sala, dice ante cuántas personas dio la charla.", href: "/disertante/?t=d-c09-eeix", pose: "jaguar-pulgar" },
   ],
   certificado: [
     { titulo: "Certificado de asistencia", texto: "Después de la Expo, con un clic se envía el certificado digital solo a quienes se marcaron presentes.", href: "/admin/certificados/", pose: "jaguar-celebra" },

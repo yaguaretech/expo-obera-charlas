@@ -74,7 +74,28 @@ function Disertante() {
               ))}
           </div>
         </Tarjeta>
+      </div>
 
+      <section className="mt-8" aria-labelledby="tu-certificado">
+        <div className="no-print flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="tu-certificado" className="font-display text-lg font-semibold">
+              Tu certificado de disertante
+            </h2>
+            <p className="mt-0.5 text-sm text-gris">Queda disponible acá después de la charla. También te llega por email.</p>
+          </div>
+          <Boton v="secundario" onClick={() => window.print()}>
+            <Printer size={16} /> Descargar PDF
+          </Boton>
+        </div>
+        <div className="mt-3">
+          <Certificado tipo="disertante" nombre={c.disertante.nombre} codigo={codigoDisertante(c.token)}>
+            <TextoDisertante charla={c} casa={casa?.nombre} presentes={presentes} />
+          </Certificado>
+        </div>
+      </section>
+
+      <div className="no-print">
         <div className="mt-6 flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold">Lista de inscriptos</h2>
           <Boton
@@ -108,25 +129,6 @@ function Disertante() {
           <Eye size={13} /> Por privacidad, el disertante no ve emails ni teléfonos.
         </p>
       </div>
-
-      <section className="mt-10" aria-labelledby="tu-certificado">
-        <div className="no-print flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="tu-certificado" className="font-display text-lg font-semibold">
-              Tu certificado de disertante
-            </h2>
-            <p className="mt-0.5 text-sm text-gris">Queda disponible acá después de la charla. También te llega por email.</p>
-          </div>
-          <Boton v="secundario" onClick={() => window.print()}>
-            <Printer size={16} /> Descargar PDF
-          </Boton>
-        </div>
-        <div className="mt-3">
-          <Certificado tipo="disertante" nombre={c.disertante.nombre} codigo={codigoDisertante(c.token)}>
-            <TextoDisertante charla={c} casa={casa?.nombre} presentes={presentes} />
-          </Certificado>
-        </div>
-      </section>
     </main>
   );
 }
