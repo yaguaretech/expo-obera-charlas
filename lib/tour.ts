@@ -13,8 +13,8 @@ export const ROLES: { id: Rol; nombre: string; resumen: string; inicio: string; 
   { id: "publico", nombre: "Público", resumen: "Ver la grilla, inscribirse a varias charlas de una vez y gestionar las inscripciones.", inicio: "/charlas/", personaje: "tucan-celular", quien: "El tucán se anota desde el celular" },
   { id: "organizacion", nombre: "Organización", resumen: "Tablero en vivo, lista de cada charla en un clic, carga de la grilla.", inicio: "/admin/", personaje: "jefe-contento", quien: "El jefe mira el tablero" },
   { id: "sala", nombre: "Recepción de sala", resumen: "Marcar presentes desde la notebook y anotar a quien llega sin inscripción.", inicio: "/sala/", personaje: "marta-celular", quien: "Marta recibe en la puerta" },
-  { id: "disertante", nombre: "Disertante", resumen: "Enlace privado para ver cuántos inscriptos tiene su charla.", inicio: "/disertante/", personaje: "cocodrilo-microfono", quien: "El cocodrilo da la charla" },
-  { id: "certificado", nombre: "Certificado (visión)", resumen: "Certificado digital de asistencia, solo para quienes estuvieron.", inicio: "/admin/certificados/", personaje: "puercoespin-certificado", quien: "El puercoespín recibe su certificado" },
+  { id: "disertante", nombre: "Disertante", resumen: "Enlace privado con los inscriptos de su charla y su certificado.", inicio: "/disertante/", personaje: "cocodrilo-microfono", quien: "El cocodrilo da la charla" },
+  { id: "certificado", nombre: "Certificado (visión)", resumen: "Certificados digitales para quienes estuvieron y para cada disertante.", inicio: "/admin/certificados/", personaje: "puercoespin-certificado", quien: "El puercoespín recibe su certificado" },
 ];
 
 export const PASOS: Record<Rol, Paso[]> = {
@@ -37,9 +37,11 @@ export const PASOS: Record<Rol, Paso[]> = {
     { titulo: "Alguien sin inscripción", texto: "Con «Anotar a alguien nuevo» lo das de alta en segundos (nombre, apellido y email) y queda presente. Si ya existía, no se duplica.", href: "/sala/charla/?id=c09", pose: "jaguar-sorprendido" },
   ],
   disertante: [
-    { titulo: "El enlace del disertante", texto: "Cada disertante recibe un enlace privado, solo de lectura, con el contador y la lista de inscriptos. Deja de pedírsela a la organización.", href: "/disertante/", pose: "jaguar-saluda" },
+    { titulo: "El enlace del disertante", texto: "Cada disertante recibe un enlace privado, solo de lectura, con el contador y la lista de inscriptos. Deja de pedírsela a la organización. Elegí uno de la lista.", href: "/disertante/", pose: "jaguar-saluda" },
+    { titulo: "Su certificado", texto: "Abajo de todo en su página, el disertante descarga su certificado en PDF. Si se tomó asistencia en la sala, dice ante cuántas personas dio la charla.", href: "/disertante/?t=d-c09-eeix", pose: "jaguar-pulgar" },
   ],
   certificado: [
-    { titulo: "Certificado de asistencia", texto: "Después de la Expo, con un clic se envía el certificado digital solo a quienes se marcaron presentes. Pendiente: ¿lo quieren para esta edición?", href: "/admin/certificados/", pose: "jaguar-celebra" },
+    { titulo: "Certificado de asistencia", texto: "Después de la Expo, con un clic se envía el certificado digital solo a quienes se marcaron presentes.", href: "/admin/certificados/", pose: "jaguar-celebra" },
+    { titulo: "Certificado para disertantes", texto: "En la pestaña «Disertantes», cada uno tiene su certificado por haber dado la charla, y se envían todos juntos. Pendiente: ¿los quieren para esta edición?", href: "/admin/certificados/?tipo=disertantes", pose: "jaguar-pulgar" },
   ],
 };
