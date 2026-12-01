@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { generarDatos, VERSION_DATOS } from "./seed";
 import { normalizarEmail, normalizarNombre } from "./format";
-import type { Charla, DatosPersona, DemoState, Expositor, Inscripcion, Persona, Rol } from "./types";
+import type { Categoria, Charla, DatosPersona, DemoState, Expositor, Inscripcion, Persona, Reserva, Rol, Stand, ZonaStand } from "./types";
 
 const CLAVE = "expo-charlas-demo";
 
@@ -65,6 +65,14 @@ interface Acciones {
   importarExpositores: (es: Omit<Expositor, "id" | "token">[]) => { nuevas: number; actualizadas: number };
   revisarExpositor: (id: string, datos: Pick<Expositor, "razonSocial" | "responsable">) => void;
   descargarCertificadoExpositor: (id: string) => void;
+  validarExpositores: (ids: string[]) => void;
+  quitarValidacion: (id: string) => void;
+  reservarStand: (id: string, r: Omit<Reserva, "creadaEn">) => void;
+  cancelarReserva: (id: string) => void;
+  confirmarStand: (id: string) => void;
+  liberarStand: (id: string) => void;
+  precioStand: (id: string, precio: number | undefined) => void;
+  precioCategoria: (zona: ZonaStand, cat: Categoria, precio: number) => void;
   setTour: (t: DemoState["tour"]) => void;
   iniciarTour: (rol: Rol) => void;
   reiniciar: () => void;
@@ -117,6 +125,11 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     ref.current = next;
     setS(next);
   }, []);
+
+  const cambiarStand = useCallback(
+    (id: string, fn: (st: Stand) => Stand) => actualizar((p) => ({ ...p, stands: p.stands.map((x) => (x.id === id ? fn(x) : x)) })),
+    [actualizar],
+  );
 
   const a: Acciones = useMemo(
     () => ({
@@ -231,7 +244,13 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
               nuevas++;
             }
           });
-          return { ...p, expositores };
+          // Cada stand de la planilla queda ocupado en el mapa por su empresa.
+          const porStand = new Map(expositores.map((x) => [x.stand, x.id]));
+          const stands = p.stands.map((st) => {
+            const exp = porStand.get(st.id);
+            return exp && st.expositorId !== exp ? { ...st, estado: "ocupado" as const, expositorId: exp, reserva: undefined, ocupadoEn: new Date().toISOString() } : st;
+          });
+          return { ...p, expositores, stands };
         });
         return { nuevas, actualizadas };
       },
@@ -246,6 +265,9 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
                   responsable: normalizarNombre(d.responsable),
                   corregido: x.corregido || d.razonSocial.trim() !== x.razonSocial || normalizarNombre(d.responsable) !== x.responsable,
                   revisadoEn: new Date().toISOString(),
+                  // Si cambió algo después de validado, la organización tiene que volver a validarlo.
+                  validadoEn:
+                    d.razonSocial.trim().replace(/\s+/g, " ") === x.razonSocial && normalizarNombre(d.responsable) === x.responsable ? x.validadoEn : undefined,
                 }
               : x,
           ),
@@ -255,6 +277,49 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
           ...p,
           expositores: p.expositores.map((x) => (x.id === id ? { ...x, descargadoEn: x.descargadoEn ?? new Date().toISOString() } : x)),
         })),
+      validarExpositores: (ids) => {
+        const ahora = new Date().toISOString();
+        actualizar((p) => ({ ...p, expositores: p.expositores.map((x) => (ids.includes(x.id) && !x.validadoEn ? { ...x, validadoEn: ahora } : x)) }));
+      },
+      quitarValidacion: (id) => actualizar((p) => ({ ...p, expositores: p.expositores.map((x) => (x.id === id ? { ...x, validadoEn: undefined } : x)) })),
+      reservarStand: (id, r) =>
+        cambiarStand(id, (st) => ({
+          ...st,
+          estado: "reservado",
+          reserva: { ...r, empresa: r.empresa.trim(), responsable: normalizarNombre(r.responsable), email: normalizarEmail(r.email), creadaEn: new Date().toISOString() },
+        })),
+      cancelarReserva: (id) => cambiarStand(id, (st) => ({ ...st, estado: "libre", reserva: undefined })),
+      confirmarStand: (id) =>
+        actualizar((p) => {
+          const st = p.stands.find((x) => x.id === id);
+          if (!st?.reserva) return p;
+          const r = st.reserva;
+          // La empresa pasa a la lista de expositores (para su certificado). Si ya estaba por otro stand, no se duplica.
+          const previa = p.expositores.find((x) => x.email === r.email);
+          const expId = previa?.id ?? nuevoId("e");
+          const expositores = previa
+            ? p.expositores
+            : [...p.expositores, { id: expId, token: `x-${expId}`, razonSocial: r.empresa, responsable: r.responsable, email: r.email, rubro: r.rubro, stand: id }];
+          return {
+            ...p,
+            expositores,
+            stands: p.stands.map((x) => (x.id === id ? { ...x, estado: "ocupado", expositorId: expId, reserva: undefined, ocupadoEn: new Date().toISOString() } : x)),
+          };
+        }),
+      liberarStand: (id) =>
+        actualizar((p) => {
+          const st = p.stands.find((x) => x.id === id);
+          const exp = st?.expositorId;
+          const otroStand = exp && p.stands.some((x) => x.id !== id && x.expositorId === exp);
+          return {
+            ...p,
+            // Si la empresa no tiene otro stand, deja de estar en la lista de certificados.
+            expositores: exp && !otroStand ? p.expositores.filter((x) => x.id !== exp) : p.expositores,
+            stands: p.stands.map((x) => (x.id === id ? { ...x, estado: "libre", expositorId: undefined, reserva: undefined, ocupadoEn: undefined } : x)),
+          };
+        }),
+      precioStand: (id, precio) => cambiarStand(id, (st) => ({ ...st, precio })),
+      precioCategoria: (zona, cat, precio) => actualizar((p) => ({ ...p, precios: { ...p.precios, [zona]: { ...p.precios[zona], [cat]: precio } } })),
       setTour: (t) => actualizar((p) => ({ ...p, tour: t })),
       iniciarTour: (rol) => actualizar((p) => ({ ...p, tour: { rol, paso: 0, abierto: true } })),
       reiniciar: () => {
@@ -265,7 +330,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         setS(nuevo);
       },
     }),
-    [actualizar],
+    [actualizar, cambiarStand],
   );
 
   const derivados = useMemo(() => {
@@ -301,4 +366,9 @@ export function useDemo() {
 export function useCasa(id: string) {
   const { s } = useDemo();
   return s.casas.find((c) => c.id === id);
+}
+
+/** Precio de un stand: el especial si tiene, si no el de su categoría en su zona. */
+export function precioDe(st: Stand, precios: DemoState["precios"]) {
+  return st.precio ?? precios[st.zona][st.categoria] ?? 0;
 }

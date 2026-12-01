@@ -35,16 +35,19 @@ export default function Inicio() {
           <div className="min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ruta("/marca/logo-blanco.png")} alt="Exposición Agroindustrial Oberá" width={175} height={80} className="h-20 w-auto" />
-          <h1 className="mt-8 max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">Inscripción a charlas técnicas, sin planillas mezcladas.</h1>
+          <h1 className="mt-8 max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">Stands, expositores y charlas, sin planillas mezcladas.</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/80">
             Recorré el sistema como lo usaría cada persona. Elegí un recorrido: un panel te va guiando paso a paso, y podés cambiar de rol cuando quieras desde la barra de arriba.
           </p>
           <div className="mt-8 flex flex-wrap gap-6 text-sm text-white/70">
             <span>
-              <b className="num text-2xl font-semibold text-white">{s.charlas.length}</b> charlas
+              <b className="num text-2xl font-semibold text-white">{s.stands.length}</b> stands del plano
             </span>
             <span>
-              <b className="num text-2xl font-semibold text-white">{s.casas.length}</b> casas
+              <b className="num text-2xl font-semibold text-white">{s.stands.filter((x) => x.estado === "libre").length}</b> libres
+            </span>
+            <span>
+              <b className="num text-2xl font-semibold text-white">{s.charlas.length}</b> charlas
             </span>
             <span>
               <b className="num text-2xl font-semibold text-white">{inscripciones}</b> inscripciones ficticias
@@ -85,7 +88,7 @@ export default function Inicio() {
         <div className="rounded-2xl border border-dashed border-linea p-6 text-sm text-gris">
           <h2 className="mb-3 font-display text-lg font-semibold text-tinta">Cómo funciona esta demo</h2>
           <ul className="grid gap-2 sm:grid-cols-2">
-            <li>• Todos los datos son <b>ficticios</b>: charlas, disertantes y personas inventadas.</li>
+            <li>• Todos los datos son <b>ficticios</b>: empresas, charlas, disertantes y personas inventadas. El plano y los precios son los del catálogo de ventas.</li>
             <li>• No se envía ningún email; los mostramos en pantalla.</li>
             <li>• Lo que hagas queda guardado en este navegador. «Reiniciar demo» vuelve todo a cero.</li>
             <li>• Para mostrar la asistencia, las charlas del sábado a la mañana ya tienen presentes cargados.</li>

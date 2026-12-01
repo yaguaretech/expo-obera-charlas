@@ -89,3 +89,7 @@ export function enmascararEmail(email: string) {
   if (!d) return email;
   return `${u.slice(0, 2)}•••@${d}`;
 }
+
+export function pesos(n: number) {
+  return `$${Math.round(n).toLocaleString("es-AR")}`;
+}

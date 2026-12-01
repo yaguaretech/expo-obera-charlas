@@ -28,3 +28,10 @@ pnpm build      # exportación estática en out/ (se sube a cualquier hosting)
 | Recepción | `/sala/`, `/sala/charla/?id=` |
 | Disertante | `/disertante/?t=<token>` |
 | Certificado | `/admin/certificados/` |
+| Stands y expositores | `/admin/stands/` (mapa: `?zona=`, `?stand=`), `/admin/stands/estadisticas/`, `/admin/expositores/`, `/admin/expositores/imprimir/`, `/admin/expositores/importar/`, `/expositor/?t=<token>` |
+
+## Mapa de stands
+
+- El plano sale del catálogo de ventas de la Expo (páginas 6 a 10 del PDF). Las imágenes están en `public/planos/` y la ubicación de cada stand en `lib/plano.ts`: la etiqueta de cada stand se leyó del texto del PDF, así los botones caen justo encima.
+- `lib/plano.ts` también tiene los precios por categoría del catálogo (vigentes hasta el 23/12/2026). En la demo se pueden cambiar por categoría o por stand.
+- El PDF del catálogo no se versiona (pesa ~48 MB).

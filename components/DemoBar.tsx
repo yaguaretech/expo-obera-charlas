@@ -16,7 +16,7 @@ export function DemoBar() {
   const [confirmar, setConfirmar] = useState(false);
 
   const rolActual =
-    path.startsWith("/admin/certificados") ? "certificado" : path.startsWith("/admin/expositores") || path.startsWith("/expositor") ? "expositor" : path.startsWith("/admin") ? "organizacion" : path.startsWith("/sala") ? "sala" : path.startsWith("/disertante") ? "disertante" : path === "/" ? null : "publico";
+    path.startsWith("/admin/certificados") ? "certificado" : path.startsWith("/admin/expositores") || path.startsWith("/admin/stands") || path.startsWith("/expositor") ? "expositor" : path.startsWith("/admin") ? "organizacion" : path.startsWith("/sala") ? "sala" : path.startsWith("/disertante") ? "disertante" : path === "/" ? null : "publico";
 
   return (
     <>
@@ -114,7 +114,7 @@ function Recorrido() {
   };
 
   return (
-    <aside className="entra no-print fixed bottom-4 right-4 z-40 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-linea bg-papel p-5 shadow-2xl">
+    <aside className={`entra no-print fixed bottom-4 z-40 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-linea bg-papel p-5 shadow-2xl ${actual.lado === "izquierda" ? "left-4" : "right-4"}`}>
       {/* El jaguar se asoma sobre el cuadro con una pose distinta en cada paso */}
       <div className="pointer-events-none absolute -top-[110px] right-6 h-[112px]" aria-hidden>
         <Personaje key={actual.pose} sprite={actual.pose} alto={112} className="asoma drop-shadow-[0_2px_0_rgba(21,36,26,0.15)]" />

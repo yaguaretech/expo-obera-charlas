@@ -1,8 +1,9 @@
 // Datos 100% ficticios para la demo. Generados de forma determinística (misma semilla = mismos datos).
-import type { Casa, Charla, DemoState, Dia, Expositor, Inscripcion, Perfil, Persona } from "./types";
+import type { Casa, Charla, DemoState, Dia, Expositor, Inscripcion, Perfil, Persona, Stand } from "./types";
+import { PRECIOS_CATALOGO, STANDS_CATALOGO } from "./plano";
 import { seSuperponen } from "./format";
 
-export const VERSION_DATOS = 2;
+export const VERSION_DATOS = 3;
 
 function prng(semilla: number) {
   let a = semilla;
@@ -90,7 +91,7 @@ const PERFILES: [Perfil, number][] = [
 const INSTITUCIONES = ["UNaM", "Escuela Agrotécnica", "Cooperativa local", "Particular", "INTA", "Municipalidad", "Empresa familiar", "Instituto terciario"];
 
 // Empresas con stand (todas ficticias). Algunas vienen mal escritas, como suele llegar una lista armada a mano:
-// la empresa lo corrige desde su enlace antes de descargar el certificado.
+// la empresa lo corrige desde su enlace y la organización valida antes de emitir el certificado.
 type BaseExpositor = [razonSocial: string, responsable: string, rubro: string];
 const EXPOSITORES_BASE: BaseExpositor[] = [
   ["Agroservicios del Alto Uruguay SRL", "Marcelo Kuzmicz", "Insumos agrícolas"],
@@ -117,31 +118,104 @@ const EXPOSITORES_BASE: BaseExpositor[] = [
   ["Federación de Cooperativas (ficticia)", "Ernesto Bogado", "Cooperativismo"],
   ["Lácteos Colonia Suiza", "Romina Kowalski", "Agroindustria"],
   ["Herramientas El Colono", "Martín Gauto", "Ferretería rural"],
+  ["Hidráulica Campo Grande", "Elena Dutra", "Agua y riego"],
+  ["Cosechadoras Misioneras SRL", "Raúl Fernández", "Maquinaria agrícola"],
+  ["Té Hojas Verdes", "Liliana Wasilczuk", "Té"],
+  ["Agro Seguros del Litoral (ficticia)", "Andrés Méndez", "Seguros"],
+  ["Plantines San Vicente", "Graciela Rolón", "Viveros y plantines"],
+  ["Mieles del Uruguay", "Pablo Dos Santos", "Apicultura"],
+  ["Cárnicos Oberá", "Héctor Bernhardt", "Ganadería"],
+  ["Molienda Campo Ramón", "Silvina Kuhn", "Yerba mate"],
+  ["Paneles Rurales NEA", "Gabriel Ortiz", "Energía"],
+  ["Universidad regional (ficticia)", "Verónica Ledesma", "Educación"],
+  ["Abonos Tierra Roja", "Fabián Correa", "Bioinsumos"],
+  ["Motosierras El Monte", "Walter Benítez", "Ferretería rural"],
+  ["Cítricos Colonia Alberdi", "Laura Sartori", "Citricultura"],
+  ["Envases del Alto Paraná", "Matías Rojas", "Agroindustria"],
 ];
 
-function generarExpositores(r: () => number): Expositor[] {
-  const base = new Date("2027-04-12T10:00:00-03:00").getTime();
-  return EXPOSITORES_BASE.map(([razonSocial, responsable, rubro], i) => {
+/** Empresas que reservaron un stand y todavía no pagaron. */
+const RESERVAS_BASE: BaseExpositor[] = [
+  ["Agrodrones Posadas", "Florencia Aguirre", "Tecnología"],
+  ["Pinturas Rurales SRL", "Daniel Hoffmann", "Construcción rural"],
+  ["Yerba Monte Alegre", "Cecilia Nuñez", "Yerba mate"],
+  ["Inoculantes del Norte", "Sergio Kozak", "Bioinsumos"],
+  ["Silos y Galpones Oberá", "Mónica Prieto", "Construcción rural"],
+  ["Concesionaria Ruta 14 (ficticia)", "Ricardo Lezcano", "Maquinaria agrícola"],
+  ["Huerta en Casa", "Valeria Chamorro", "Agricultura familiar"],
+  ["Forraje Misionero", "Ezequiel Gómez", "Ganadería"],
+  ["Cooperativa Agrícola de Campo Viera (ficticia)", "Teresa Krawczuk", "Cooperativismo"],
+  ["Riego por Goteo NEA", "Leonardo Silva", "Agua y riego"],
+  ["Telas Agrícolas Litoral", "Patricia Ruiz Díaz", "Insumos agrícolas"],
+  ["Plantas Aromáticas Guaraní", "Mirta Villalba", "Viveros y plantines"],
+];
+
+// Stands fijos para algunas empresas: las grandes, en los espacios más grandes del plano.
+const STAND_FIJO: Record<string, string> = {
+  "Maquinarias Oberá SA": "123",
+  "Tractores del Litoral SA": "124",
+  "Cosechadoras Misioneras SRL": "107",
+  "Banco regional (ficticio)": "01",
+  "drones del nea": "28",
+};
+
+function generarStandsYExpositores(r: () => number): { stands: Stand[]; expositores: Expositor[] } {
+  const stands: Stand[] = STANDS_CATALOGO.map((c) => ({ id: c.id, zona: c.zona, categoria: c.categoria, estado: "libre" }));
+  const fijos = new Set(Object.values(STAND_FIJO));
+  const disponibles = stands.filter((s) => !fijos.has(s.id)).map((s) => s.id);
+  for (let i = disponibles.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [disponibles[i], disponibles[j]] = [disponibles[j], disponibles[i]];
+  }
+  const proximo = () => disponibles.pop()!;
+  const porId = new Map(stands.map((s) => [s.id, s]));
+
+  // Simula mediados de marzo, antes de la Expo: algunas empresas ya revisaron sus datos, la organización
+  // validó parte de ellas y algunas ya descargaron su certificado. Las mal escritas todavía no entraron.
+  const base = new Date("2027-03-01T10:00:00-03:00").getTime();
+  const expositores: Expositor[] = EXPOSITORES_BASE.map(([razonSocial, responsable, rubro], i) => {
     const id = `e${String(i + 1).padStart(2, "0")}`;
     const x = r();
-    // Simula la semana después de la Expo: la mitad ya descargó, algunas solo revisaron sus datos.
-    // Las mal escritas todavía no entraron: si hubieran revisado, ya estarían corregidas.
     const malEscrita = /^[a-z]|^[A-Z ]+$/.test(razonSocial);
-    const descargo = !malEscrita && x < 0.5;
-    const reviso = !malEscrita && (descargo || x < 0.62);
-    const cuando = new Date(base + Math.floor(r() * 5 * 24) * 3_600_000).toISOString();
+    const reviso = !malEscrita && x < 0.74;
+    const validado = reviso && x < 0.5;
+    const descargo = validado && x < 0.28;
+    const cuando = (dias: number) => new Date(base + Math.floor((r() * 4 + dias) * 24) * 3_600_000).toISOString();
+    const stand = STAND_FIJO[razonSocial] ?? proximo();
+    const st = porId.get(stand)!;
+    st.estado = "ocupado";
+    st.expositorId = id;
+    st.ocupadoEn = cuando(-60);
     return {
       id,
       razonSocial,
       responsable,
       email: `${sinTildes(responsable.split(" ")[0])}@${slugEmpresa(razonSocial)}.com.ar`,
-      stand: String(i + 1).padStart(2, "0"),
+      stand,
       rubro,
       token: `x-${id}-${Math.floor(r() * 1e6).toString(36)}`,
-      revisadoEn: reviso ? cuando : undefined,
-      descargadoEn: descargo ? cuando : undefined,
+      revisadoEn: reviso ? cuando(0) : undefined,
+      validadoEn: validado ? cuando(5) : undefined,
+      descargadoEn: descargo ? cuando(10) : undefined,
     };
   });
+
+  RESERVAS_BASE.forEach(([empresa, responsable, rubro]) => {
+    const st = porId.get(proximo())!;
+    st.estado = "reservado";
+    st.reserva = {
+      empresa,
+      responsable,
+      rubro,
+      email: `${sinTildes(responsable.split(" ")[0])}@${slugEmpresa(empresa)}.com.ar`,
+      telefono: `3755 4${Math.floor(r() * 90000 + 10000)}`,
+      creadaEn: new Date(base + Math.floor(r() * 20 * 24) * 3_600_000).toISOString(),
+    };
+  });
+
+  // Un par de precios especiales, para mostrar que se puede cambiar el de un stand puntual.
+  porId.get("123")!.precio = 160000;
+  return { stands, expositores };
 }
 
 function slugEmpresa(s: string) {
@@ -275,7 +349,8 @@ export function generarDatos(): DemoState {
     charlas,
     personas,
     inscripciones,
-    expositores: generarExpositores(prng(20270411)),
+    ...generarStandsYExpositores(prng(20270411)),
+    precios: structuredClone(PRECIOS_CATALOGO),
     seleccion: [],
     tour: null,
   };

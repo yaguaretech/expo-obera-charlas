@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Catálogo de ventas del cliente (pesado, se usa solo para extraer el plano)
+*.pdf
