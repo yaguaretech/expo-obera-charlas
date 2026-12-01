@@ -3,12 +3,12 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CircleCheck, Lock, PencilLine, Printer, Store } from "lucide-react";
+import { BadgeCheck, CircleCheck, Clock, Lock, PencilLine, Printer, Store } from "lucide-react";
 import { useDemo } from "@/lib/store";
 import { normalizarNombre } from "@/lib/format";
 import type { Expositor } from "@/lib/types";
 import { Boton, Campo, inputCls, Tarjeta } from "@/components/ui";
-import { Certificado, codigoExpositor } from "@/components/Certificado";
+import { Certificado, codigoExpositor, TextoExpositor } from "@/components/Certificado";
 
 function PaginaExpositor() {
   const t = useSearchParams().get("t");
@@ -31,7 +31,7 @@ function PaginaExpositor() {
                   Stand {x.stand} · {x.rubro}
                 </span>
               </span>
-              {x.descargadoEn ? <CircleCheck size={18} className="shrink-0 text-yerba" aria-label="Ya descargó" /> : null}
+              {x.validadoEn ? <CircleCheck size={18} className="shrink-0 text-yerba" aria-label="Certificado validado" /> : null}
             </Link>
           ))}
         </Tarjeta>
@@ -64,7 +64,7 @@ function Ficha({ e }: { e: Expositor }) {
           <Lock size={13} /> Enlace propio de la empresa · sin contraseña
         </p>
         <h1 className="mt-2 font-display text-3xl font-semibold">Hola, {e.responsable.split(" ")[0] || "equipo"}</h1>
-        <p className="mt-1 text-gris">Gracias por acompañar la Expo Agroindustrial Oberá 2027 con tu stand. Acá está tu certificado de expositor.</p>
+        <p className="mt-1 text-gris">Gracias por acompañar la Expo Agroindustrial Oberá 2027 con tu stand. Revisá cómo va a salir tu certificado de expositor.</p>
 
         <Tarjeta className="mt-6 overflow-hidden">
           <div className="flex items-center gap-3 bg-yerba-oscuro p-5 text-white">
@@ -127,17 +127,33 @@ function Ficha({ e }: { e: Expositor }) {
         </Tarjeta>
       </div>
 
+      <Tarjeta className="no-print mt-4 flex items-start gap-3 p-5">
+        {e.validadoEn ? <BadgeCheck size={22} className="mt-0.5 shrink-0 text-yerba" /> : <Clock size={22} className="mt-0.5 shrink-0 text-sol" />}
+        <div>
+          <h2 className="font-display text-lg font-semibold">2. La organización lo valida</h2>
+          <p className="mt-0.5 text-sm text-gris">
+            {e.validadoEn
+              ? "Listo: tu certificado está validado. Te lo entregamos impreso en la Expo y también lo podés descargar acá."
+              : editando
+                ? "Cuando confirmes tus datos, la organización los revisa y valida tu certificado."
+                : "Ya recibimos tus datos. La organización los revisa y valida tu certificado; te avisamos por email."}
+          </p>
+        </div>
+      </Tarjeta>
+
       <section className="mt-8" aria-labelledby="tu-certificado">
         <div className="no-print flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="tu-certificado" className="font-display text-lg font-semibold">
-              2. Descargá tu certificado
+              3. Descargá tu certificado
             </h2>
-            <p className="mt-0.5 text-sm text-gris">{editando ? "Primero confirmá tus datos. Mientras tanto, así va quedando." : "Listo para descargar en PDF, las veces que quieras."}</p>
+            <p className="mt-0.5 text-sm text-gris">
+              {e.validadoEn && !editando ? "Listo para descargar en PDF, las veces que quieras." : "Así va quedando. Se puede descargar cuando esté validado."}
+            </p>
           </div>
           <Boton
-            v={editando ? "secundario" : "primario"}
-            disabled={editando}
+            v={e.validadoEn && !editando ? "primario" : "secundario"}
+            disabled={!e.validadoEn || editando}
             onClick={() => {
               a.descargarCertificadoExpositor(e.id);
               window.print();
@@ -146,15 +162,14 @@ function Ficha({ e }: { e: Expositor }) {
             <Printer size={16} /> Descargar PDF
           </Boton>
         </div>
-        <div className={`mt-3 transition-opacity ${editando ? "opacity-60" : ""}`}>
+        <div className={`mt-3 transition-opacity ${e.validadoEn && !editando ? "" : "opacity-60"}`}>
           <Certificado tipo="expositor" nombre={nombreCert} codigo={codigoExpositor(e.token)}>
-            participó como expositora de la Expo Agroindustrial Oberá 2027 con el stand N.º {e.stand}, los días 10 y 11 de abril de 2027 en Oberá, Misiones. Responsable: {respCert}. La organización
-            agradece su presencia.
+            <TextoExpositor stand={e.stand} responsable={respCert} />
           </Certificado>
         </div>
         {e.descargadoEn && (
           <p className="no-print mt-3 flex items-center gap-1.5 text-xs text-gris">
-            <CircleCheck size={13} className="text-yerba" /> Ya lo descargaste. La organización lo ve en su lista, así no te lo vuelven a pedir.
+            <CircleCheck size={13} className="text-yerba" /> Ya lo descargaste. La organización lo ve en su lista.
           </p>
         )}
       </section>

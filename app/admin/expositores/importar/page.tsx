@@ -7,17 +7,17 @@ import { useDemo } from "@/lib/store";
 import { descargarCSV, normalizarEmail, normalizarNombre } from "@/lib/format";
 import { parsearCSV } from "@/lib/csv";
 import type { Expositor } from "@/lib/types";
-import { Boton, Etiqueta, Tarjeta, useAviso } from "@/components/ui";
+import { Boton, Tarjeta, useAviso } from "@/components/ui";
 
 const CABECERA = ["Stand", "Empresa (razón social)", "Responsable", "Email", "Rubro"];
 
 // La última fila repite una empresa que ya está (mismo email): se actualiza, no se duplica.
 const EJEMPLO = [
-  ["25", "Hidroponia Misionera", "lucía ferreira", "lucia@hidroponiamisionera.com.ar", "Horticultura"],
-  ["26", "Molinos Colonia Alberdi (ficticia)", "Pedro Szychowski", "pedro@molinosalberdi.com.ar", "Agroindustria"],
-  ["27", "Cerámica Roja Oberá", "Carolina Torres", "", "Construcción rural"],
-  ["28", "AGROQUÍMICOS EL TAREFERO", "Rodrigo Cabrera", "rodrigo@eltarefero.com.ar", "Insumos agrícolas"],
-  ["05", "Riego Misiones", "Sebastián Vera", "sebastian@riegomisiones.com.ar", "Agua y riego"],
+  ["29", "Hidroponia Misionera", "lucía ferreira", "lucia@hidroponiamisionera.com.ar", "Horticultura"],
+  ["30", "Molinos Colonia Alberdi (ficticia)", "Pedro Szychowski", "pedro@molinosalberdi.com.ar", "Agroindustria"],
+  ["31", "Cerámica Roja Oberá", "Carolina Torres", "", "Construcción rural"],
+  ["33", "AGROQUÍMICOS EL TAREFERO", "Rodrigo Cabrera", "rodrigo@eltarefero.com.ar", "Insumos agrícolas"],
+  ["40", "Riego Misiones", "Sebastián Vera", "sebastian@riegomisiones.com.ar", "Agua y riego"],
 ];
 
 type Fila = { datos: string[]; errores: string[]; existe: boolean; expositor?: Omit<Expositor, "id" | "token"> };
@@ -60,10 +60,9 @@ export default function ImportarExpositores() {
       {aviso}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-semibold">Importar la lista de stands</h1>
-        <Etiqueta tono="sol">Bonus · después de la Expo</Etiqueta>
       </div>
       <p className="mt-1 max-w-3xl text-sm text-gris">
-        Se usa la lista de empresas que ya pagaron su stand. El cobro de los stands sigue como está hoy: esto solo toma la lista para armar los certificados de expositor. Hoy hay{" "}
+        Si ya tienen una planilla con los stands vendidos, se carga de una vez: cada stand queda ocupado en el mapa y la empresa entra a la lista de certificados. Hoy hay{" "}
         <b className="text-tinta">{s.expositores.length} empresas</b> cargadas.
       </p>
 

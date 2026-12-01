@@ -60,5 +60,15 @@ export function TextoDisertante({ charla: c, casa, presentes }: { charla: Charla
 /** Código del certificado de disertante, a partir del token de su enlace (d-c09-eeix → EXPO27-D-C09-EEIX). */
 export const codigoDisertante = (token: string) => `EXPO27-${token.toUpperCase()}`;
 
+/** Qué certifica el diploma de expositor. */
+export function TextoExpositor({ stand, responsable }: { stand: string; responsable: string }) {
+  return (
+    <>
+      participó como expositora de la Expo Agroindustrial Oberá 2027 con el stand N.º {stand}, los días 10 y 11 de abril de 2027 en Oberá, Misiones. Responsable: {responsable}. La organización agradece su
+      presencia.
+    </>
+  );
+}
+
 /** Código del certificado de expositor, a partir del token de su enlace (x-e04-1a2b → EXPO27-X-E04-1A2B). */
 export const codigoExpositor = (token: string) => `EXPO27-${token.toUpperCase()}`;
