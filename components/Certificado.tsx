@@ -1,4 +1,4 @@
-import { Award, Mic } from "lucide-react";
+import { Award, Mic, Store } from "lucide-react";
 import { diaLargo } from "@/lib/format";
 import type { Charla } from "@/lib/types";
 
@@ -9,13 +9,14 @@ export function Certificado({
   codigo,
   children,
 }: {
-  tipo: "asistencia" | "disertante";
+  tipo: "asistencia" | "disertante" | "expositor";
   nombre: string;
   codigo: string;
   /** Texto debajo del nombre: qué se certifica. */
   children: React.ReactNode;
 }) {
-  const Icono = tipo === "asistencia" ? Award : Mic;
+  const Icono = { asistencia: Award, disertante: Mic, expositor: Store }[tipo];
+  const titulo = { asistencia: "Certificado de asistencia", disertante: "Certificado de disertante", expositor: "Certificado de expositor" }[tipo];
   return (
     <div className="@container relative aspect-[1.414] w-full overflow-hidden rounded-sm border-[10px] border-expo bg-white p-[5%]">
       <div className="absolute inset-3 rounded border border-sol/70" />
@@ -23,7 +24,7 @@ export function Certificado({
         <div>
           <p className="text-[2.2cqw] font-semibold text-yerba">Expo Agroindustrial Oberá 2027</p>
           <h2 className="mt-[3%] flex items-center justify-center gap-2 font-display text-[4.6cqw] font-semibold">
-            <Icono className="h-[4cqw] w-[4cqw] text-sol" /> {tipo === "asistencia" ? "Certificado de asistencia" : "Certificado de disertante"}
+            <Icono className="h-[4cqw] w-[4cqw] text-sol" /> {titulo}
           </h2>
         </div>
         <div className="max-w-[85%]">
@@ -58,3 +59,6 @@ export function TextoDisertante({ charla: c, casa, presentes }: { charla: Charla
 
 /** Código del certificado de disertante, a partir del token de su enlace (d-c09-eeix → EXPO27-D-C09-EEIX). */
 export const codigoDisertante = (token: string) => `EXPO27-${token.toUpperCase()}`;
+
+/** Código del certificado de expositor, a partir del token de su enlace (x-e04-1a2b → EXPO27-X-E04-1A2B). */
+export const codigoExpositor = (token: string) => `EXPO27-${token.toUpperCase()}`;

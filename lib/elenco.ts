@@ -16,7 +16,8 @@ export type Sprite =
   | "marta-celular"
   | "tucan-celular"
   | "cocodrilo-microfono"
-  | "puercoespin-certificado";
+  | "puercoespin-certificado"
+  | "coati-stand";
 
 /** Ancho de cada sprite a 360 px de alto (para reservar el espacio y evitar saltos). */
 const ANCHO: Partial<Record<Sprite, number>> = {
@@ -34,6 +35,7 @@ const ANCHO: Partial<Record<Sprite, number>> = {
   "tucan-celular": 338,
   "cocodrilo-microfono": 310,
   "puercoespin-certificado": 292,
+  "coati-stand": 257,
 };
 
 /** Sprites que ya están en /public/elenco. Los que falten se muestran con un ícono. */
@@ -47,4 +49,5 @@ export const PERSONAJES: Record<string, string> = {
   tucan: "el tucán",
   cocodrilo: "el cocodrilo",
   puercoespin: "el puercoespín",
+  coati: "el coatí",
 };

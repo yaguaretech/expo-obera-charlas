@@ -71,7 +71,21 @@ export interface DatosPersona {
   consentimiento: boolean;
 }
 
-export type Rol = "publico" | "organizacion" | "sala" | "disertante" | "certificado";
+/** Empresa con stand en la Expo (distinto de quien da una charla). Viene de la lista de stands pagados. */
+export interface Expositor {
+  id: string;
+  razonSocial: string;
+  responsable: string;
+  email: string;
+  stand: string;
+  rubro: string;
+  token: string; // enlace privado de la empresa
+  revisadoEn?: string; // confirmó o corrigió sus datos
+  corregido?: boolean; // cambió algo respecto de la lista importada
+  descargadoEn?: string; // descargó su certificado
+}
+
+export type Rol = "publico" | "organizacion" | "sala" | "disertante" | "certificado" | "expositor";
 
 export interface DemoState {
   version: number;
@@ -79,6 +93,7 @@ export interface DemoState {
   charlas: Charla[];
   personas: Persona[];
   inscripciones: Inscripcion[];
+  expositores: Expositor[];
   seleccion: string[];
   ultimaInscripcion?: { personaId: string; charlaIds: string[] };
   tour: { rol: Rol; paso: number; abierto: boolean } | null;

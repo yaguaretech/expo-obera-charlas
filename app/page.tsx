@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowRight, Award, ClipboardCheck, LayoutDashboard, Mic, Users } from "lucide-react";
+import { ArrowRight, Award, ClipboardCheck, LayoutDashboard, Mic, Store, Users } from "lucide-react";
 import { useDemo } from "@/lib/store";
 import { PASOS, ROLES } from "@/lib/tour";
 import type { Rol } from "@/lib/types";
@@ -15,6 +15,7 @@ const ICONOS: Record<Rol, React.ReactNode> = {
   sala: <ClipboardCheck size={22} />,
   disertante: <Mic size={22} />,
   certificado: <Award size={22} />,
+  expositor: <Store size={22} />,
 };
 
 export default function Inicio() {
@@ -59,7 +60,7 @@ export default function Inicio() {
           <button
             key={r.id}
             onClick={() => empezar(r.id)}
-            className={`group flex items-start gap-4 cursor-pointer rounded-2xl border border-linea bg-papel p-5 text-left transition-colors hover:border-yerba ${i === 0 ? "sm:col-span-2" : ""}`}
+            className={`group flex items-start gap-4 cursor-pointer rounded-2xl border border-linea bg-papel p-5 text-left transition-colors hover:border-yerba ${i === 0 || i === ROLES.length - 1 ? "sm:col-span-2" : ""}`}
           >
             <span className="flex h-24 w-24 shrink-0 items-end justify-center overflow-hidden rounded-[1.5rem_0.375rem_1.5rem_0.375rem] bg-crema pt-2">
               {disponible(r.personaje) ? (
@@ -103,11 +104,12 @@ const LINEA: { sprite: Sprite; alto: number }[] = [
   { sprite: "marta-celular", alto: 140 },
   { sprite: "cocodrilo-microfono", alto: 150 },
   { sprite: "puercoespin-certificado", alto: 116 },
+  { sprite: "coati-stand", alto: 126 },
 ];
 
 function Elenco() {
   return (
-    <div className="flex max-w-full items-end justify-center gap-1 [--k:0.52] min-[420px]:[--k:0.62] sm:[--k:0.8] sm:justify-start lg:[--k:0.9]" aria-hidden>
+    <div className="flex max-w-full items-end justify-center gap-1 [--k:0.44] min-[420px]:[--k:0.5] sm:[--k:0.8] sm:justify-start lg:[--k:0.9]" aria-hidden>
       {LINEA.filter((p) => disponible(p.sprite)).map((p) => (
         <Personaje key={p.sprite} sprite={p.sprite} alto={p.alto} />
       ))}

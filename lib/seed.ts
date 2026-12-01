@@ -1,8 +1,8 @@
 // Datos 100% ficticios para la demo. Generados de forma determinística (misma semilla = mismos datos).
-import type { Casa, Charla, DemoState, Dia, Inscripcion, Perfil, Persona } from "./types";
+import type { Casa, Charla, DemoState, Dia, Expositor, Inscripcion, Perfil, Persona } from "./types";
 import { seSuperponen } from "./format";
 
-export const VERSION_DATOS = 1;
+export const VERSION_DATOS = 2;
 
 function prng(semilla: number) {
   let a = semilla;
@@ -88,6 +88,65 @@ const PERFILES: [Perfil, number][] = [
   ["Otro", 2],
 ];
 const INSTITUCIONES = ["UNaM", "Escuela Agrotécnica", "Cooperativa local", "Particular", "INTA", "Municipalidad", "Empresa familiar", "Instituto terciario"];
+
+// Empresas con stand (todas ficticias). Algunas vienen mal escritas, como suele llegar una lista armada a mano:
+// la empresa lo corrige desde su enlace antes de descargar el certificado.
+type BaseExpositor = [razonSocial: string, responsable: string, rubro: string];
+const EXPOSITORES_BASE: BaseExpositor[] = [
+  ["Agroservicios del Alto Uruguay SRL", "Marcelo Kuzmicz", "Insumos agrícolas"],
+  ["YERBATERA LOS TRES PINOS", "Silvia Benítez", "Yerba mate"],
+  ["Maquinarias Oberá SA", "Hugo Schmidt", "Maquinaria agrícola"],
+  ["Viveros Tierra Colorada", "Ana Prokopchuk", "Viveros y plantines"],
+  ["Cooperativa Tealera del Centro (ficticia)", "Ramón Duarte", "Té"],
+  ["drones del nea", "Lucas Brítez", "Tecnología"],
+  ["Forestal Guatambú SRL", "Diego Olivera", "Forestal"],
+  ["Apícola Monte Nativo", "Paula Stein", "Apicultura"],
+  ["Riego Misiones", "Sebastián Vera", "Agua y riego"],
+  ["SolarCampo NEA", "Tomás Lindqvist", "Energía"],
+  ["Citrus Leandro Alem", "Carla Romero", "Citricultura"],
+  ["Veterinaria El Ombú", "Jorge Sosa", "Ganadería"],
+  ["Banco regional (ficticio)", "Mariela Sánchez", "Financiamiento"],
+  ["Semillas Campo Viera", "Natalia Wagner", "Semillas"],
+  ["Aserradero Hermanos Müller", "Federico Müller", "Forestal"],
+  ["Bioinsumos La Chacra", "Nicolás Ayala", "Bioinsumos"],
+  ["Tractores del Litoral SA", "Gustavo Pereyra", "Maquinaria agrícola"],
+  ["Mandioca Alto Paraná", "Rosa Ibarra", "Agroindustria"],
+  ["Secaderos Kraus", "Iván Kraus", "Yerba mate"],
+  ["Galpones y Pisos del Sur", "Oscar Acosta", "Construcción rural"],
+  ["Agrotécnica Dos de Mayo", "Belén Giménez", "Educación"],
+  ["Federación de Cooperativas (ficticia)", "Ernesto Bogado", "Cooperativismo"],
+  ["Lácteos Colonia Suiza", "Romina Kowalski", "Agroindustria"],
+  ["Herramientas El Colono", "Martín Gauto", "Ferretería rural"],
+];
+
+function generarExpositores(r: () => number): Expositor[] {
+  const base = new Date("2027-04-12T10:00:00-03:00").getTime();
+  return EXPOSITORES_BASE.map(([razonSocial, responsable, rubro], i) => {
+    const id = `e${String(i + 1).padStart(2, "0")}`;
+    const x = r();
+    // Simula la semana después de la Expo: la mitad ya descargó, algunas solo revisaron sus datos.
+    // Las mal escritas todavía no entraron: si hubieran revisado, ya estarían corregidas.
+    const malEscrita = /^[a-z]|^[A-Z ]+$/.test(razonSocial);
+    const descargo = !malEscrita && x < 0.5;
+    const reviso = !malEscrita && (descargo || x < 0.62);
+    const cuando = new Date(base + Math.floor(r() * 5 * 24) * 3_600_000).toISOString();
+    return {
+      id,
+      razonSocial,
+      responsable,
+      email: `${sinTildes(responsable.split(" ")[0])}@${slugEmpresa(razonSocial)}.com.ar`,
+      stand: String(i + 1).padStart(2, "0"),
+      rubro,
+      token: `x-${id}-${Math.floor(r() * 1e6).toString(36)}`,
+      revisadoEn: reviso ? cuando : undefined,
+      descargadoEn: descargo ? cuando : undefined,
+    };
+  });
+}
+
+function slugEmpresa(s: string) {
+  return sinTildes(s).replace(/\(.*?\)|srl|sa$/g, "").replace(/[^a-z0-9]/g, "").slice(0, 14) || "empresa";
+}
 
 function elegirPonderado<T>(r: () => number, items: [T, number][]): T {
   const total = items.reduce((s, [, w]) => s + w, 0);
@@ -216,6 +275,7 @@ export function generarDatos(): DemoState {
     charlas,
     personas,
     inscripciones,
+    expositores: generarExpositores(prng(20270411)),
     seleccion: [],
     tour: null,
   };
