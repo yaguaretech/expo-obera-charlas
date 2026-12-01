@@ -15,6 +15,7 @@ export const ROLES: { id: Rol; nombre: string; resumen: string; inicio: string; 
   { id: "sala", nombre: "Recepción de sala", resumen: "Marcar presentes desde la notebook y anotar a quien llega sin inscripción.", inicio: "/sala/", personaje: "marta-celular", quien: "Marta recibe en la puerta" },
   { id: "disertante", nombre: "Disertante", resumen: "Enlace privado con los inscriptos de su charla y su certificado.", inicio: "/disertante/", personaje: "cocodrilo-microfono", quien: "El cocodrilo da la charla" },
   { id: "certificado", nombre: "Certificado (visión)", resumen: "Certificados digitales para quienes estuvieron y para cada disertante.", inicio: "/admin/certificados/", personaje: "puercoespin-certificado", quien: "El puercoespín recibe su certificado" },
+  { id: "expositor", nombre: "Expositores (bonus)", resumen: "Después de la Expo: cada empresa con stand revisa sus datos y descarga su certificado. No cambia nada de la inscripción.", inicio: "/admin/expositores/importar/", personaje: "coati-stand", quien: "El coatí atiende su stand" },
 ];
 
 export const PASOS: Record<Rol, Paso[]> = {
@@ -43,5 +44,12 @@ export const PASOS: Record<Rol, Paso[]> = {
   certificado: [
     { titulo: "Certificado de asistencia", texto: "Después de la Expo, con un clic se envía el certificado digital solo a quienes se marcaron presentes.", href: "/admin/certificados/", pose: "jaguar-celebra" },
     { titulo: "Certificado para disertantes", texto: "En la pestaña «Disertantes», cada uno tiene su certificado por haber dado la charla, y se envían todos juntos. Pendiente: ¿los quieren para esta edición?", href: "/admin/certificados/?tipo=disertantes", pose: "jaguar-pulgar" },
+  ],
+  expositor: [
+    { titulo: "La lista de stands", texto: "Es un extra para después de la Expo. La organización sube la planilla de stands pagados, tal como la tiene hoy. El cobro de los stands sigue como está: esto solo usa la lista.", href: "/admin/expositores/importar/", pose: "jaguar-lista" },
+    { titulo: "El enlace de cada empresa", texto: "Cada empresa recibe por email un enlace propio, sin contraseña. Acá las listamos para que elijas una. Probá con «drones del nea», que vino mal escrita.", href: "/expositor/", pose: "jaguar-saluda" },
+    { titulo: "Revisa sus datos", texto: "La empresa corrige su razón social y el nombre del responsable, tal como quiere que salgan en el certificado. Así la organización no tiene que corregirlos a mano.", href: "/expositor/?t=x-e06-efew", pose: "jaguar-piensa" },
+    { titulo: "Descarga su certificado", texto: "Con los datos confirmados, descarga el certificado de expositor en PDF cuando quiera. Nadie tiene que mandarlo uno por uno.", href: "/expositor/?t=x-e06-efew", pose: "jaguar-pulgar" },
+    { titulo: "Quién descargó y quién falta", texto: "La organización ve qué empresas ya lo descargaron, cuáles corrigieron datos y a cuáles les falta. Con un botón les manda un recordatorio a las que faltan.", href: "/admin/expositores/", pose: "jaguar-apunta" },
   ],
 };

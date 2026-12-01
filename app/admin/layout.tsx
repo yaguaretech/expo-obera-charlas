@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, ClipboardCheck, ExternalLink, FileUp, LayoutDashboard, ListChecks } from "lucide-react";
+import { Award, ClipboardCheck, ExternalLink, FileUp, LayoutDashboard, ListChecks, Store } from "lucide-react";
 import { ruta } from "@/lib/ruta";
 
 const LINKS = [
@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin/charlas/", txt: "Charlas", icono: ListChecks },
   { href: "/admin/importar/", txt: "Importar grilla", icono: FileUp },
   { href: "/admin/certificados/", txt: "Certificados", icono: Award },
+  { href: "/admin/expositores/", txt: "Expositores", icono: Store },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -16,7 +16,7 @@ export function DemoBar() {
   const [confirmar, setConfirmar] = useState(false);
 
   const rolActual =
-    path.startsWith("/admin/certificados") ? "certificado" : path.startsWith("/admin") ? "organizacion" : path.startsWith("/sala") ? "sala" : path.startsWith("/disertante") ? "disertante" : path === "/" ? null : "publico";
+    path.startsWith("/admin/certificados") ? "certificado" : path.startsWith("/admin/expositores") || path.startsWith("/expositor") ? "expositor" : path.startsWith("/admin") ? "organizacion" : path.startsWith("/sala") ? "sala" : path.startsWith("/disertante") ? "disertante" : path === "/" ? null : "publico";
 
   return (
     <>

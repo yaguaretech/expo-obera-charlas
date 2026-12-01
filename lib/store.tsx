@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { generarDatos, VERSION_DATOS } from "./seed";
 import { normalizarEmail, normalizarNombre } from "./format";
-import type { Charla, DatosPersona, DemoState, Inscripcion, Persona, Rol } from "./types";
+import type { Charla, DatosPersona, DemoState, Expositor, Inscripcion, Persona, Rol } from "./types";
 
 const CLAVE = "expo-charlas-demo";
 
@@ -62,6 +62,9 @@ interface Acciones {
   altaEnSala: (charlaId: string, datos: Pick<DatosPersona, "nombre" | "apellido" | "email">, por: string) => "nueva" | "existente" | "ya-presente";
   guardarCharla: (c: Charla) => void;
   importarCharlas: (cs: Omit<Charla, "id" | "token">[]) => number;
+  importarExpositores: (es: Omit<Expositor, "id" | "token">[]) => { nuevas: number; actualizadas: number };
+  revisarExpositor: (id: string, datos: Pick<Expositor, "razonSocial" | "responsable">) => void;
+  descargarCertificadoExpositor: (id: string) => void;
   setTour: (t: DemoState["tour"]) => void;
   iniciarTour: (rol: Rol) => void;
   reiniciar: () => void;
@@ -211,6 +214,47 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         }));
         return cs.length;
       },
+      importarExpositores: (es) => {
+        let nuevas = 0;
+        let actualizadas = 0;
+        actualizar((p) => {
+          const expositores = [...p.expositores];
+          es.forEach((e) => {
+            // Misma empresa = mismo email: se actualiza en vez de duplicarse.
+            const previa = expositores.findIndex((x) => x.email === e.email);
+            if (previa >= 0) {
+              expositores[previa] = { ...expositores[previa], stand: e.stand, rubro: e.rubro };
+              actualizadas++;
+            } else {
+              const id = nuevoId("e");
+              expositores.push({ ...e, id, token: `x-${id}` });
+              nuevas++;
+            }
+          });
+          return { ...p, expositores };
+        });
+        return { nuevas, actualizadas };
+      },
+      revisarExpositor: (id, d) =>
+        actualizar((p) => ({
+          ...p,
+          expositores: p.expositores.map((x) =>
+            x.id === id
+              ? {
+                  ...x,
+                  razonSocial: d.razonSocial.trim().replace(/\s+/g, " "),
+                  responsable: normalizarNombre(d.responsable),
+                  corregido: x.corregido || d.razonSocial.trim() !== x.razonSocial || normalizarNombre(d.responsable) !== x.responsable,
+                  revisadoEn: new Date().toISOString(),
+                }
+              : x,
+          ),
+        })),
+      descargarCertificadoExpositor: (id) =>
+        actualizar((p) => ({
+          ...p,
+          expositores: p.expositores.map((x) => (x.id === id ? { ...x, descargadoEn: x.descargadoEn ?? new Date().toISOString() } : x)),
+        })),
       setTour: (t) => actualizar((p) => ({ ...p, tour: t })),
       iniciarTour: (rol) => actualizar((p) => ({ ...p, tour: { rol, paso: 0, abierto: true } })),
       reiniciar: () => {
