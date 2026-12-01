@@ -35,6 +35,7 @@ const ANCHO: Partial<Record<Sprite, number>> = {
   "tucan-celular": 338,
   "cocodrilo-microfono": 310,
   "puercoespin-certificado": 292,
+  "coati-stand": 257,
 };
 
 /** Sprites que ya están en /public/elenco. Los que falten se muestran con un ícono. */
